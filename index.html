@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Banco de Horas com Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7f9;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2b5428, #1d7d16);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .login-section {
+            padding: 30px;
+            text-align: center;
+            background: white;
+            border-radius: 8px;
+            max-width: 400px;
+            margin: 50px auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-right: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .config-section {
+            width: 100%;
+            padding: 20px;
+            background: #fff4e6;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background: #1d7d16;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: #1d7d16;
+        }
+        
+        button.config {
+            background: #1d7d16;
+        }
+        
+        button.config:hover {
+            background: #1d7d16;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logout-btn {
+            background: #2b5428;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        .logout-btn:hover {
+            background: #1d7d16;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .summary-value {
+            font-weight: 600;
+        }
+        
+        .positive {
+            color: #27ae60;
+        }
+        
+        .negative {
+            color: #e74c3c;
+        }
+        
+        .records-section {
+            width: 100%;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f2f2f2;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: #f9f9f9;
+            border-top: 1px solid #eee;
+            flex-wrap: wrap;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .input-section {
+                margin-right: 0;
+            }
+            
+            .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .actions button {
+                margin-bottom: 10px;
+                width: 100%;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Tela de Login -->
+        <div id="login-section" class="login-section">
+            <h2>Login</h2>
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="username">Usuário:</label>
+                    <input type="text" id="username" placeholder="Digite seu usuário">
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha:</label>
+                    <input type="password" id="password" placeholder="Digite sua senha">
+                </div>
+                <button onclick="fazerLogin()">Entrar</button>
+                <p>ou</p>
+                <button onclick="criarNovoUsuario()">Criar Novo Usuário</button>
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal (inicialmente oculto) -->
+        <div id="main-content" class="hidden">
+            <header>
+                <div>
+                    <h1>Controle de Banco de Horas</h1>
+                    <p class="description">Sistema para auxiliar no controle de horas</p>
+                </div>
+                <div class="user-info">
+                    <span id="user-display">Usuário: </span>
+                    <button class="logout-btn" onclick="fazerLogout()">Sair</button>
+                </div>
+            </header>
+            
+            <div class="main-content">
+                <div class="config-section">
+                    <h2>Configurações</h2>
+                    <div class="form-group">
+                        <label for="saldo-anterior">Saldo do Mês Anterior:</label>
+                        <input type="text" id="saldo-anterior" placeholder="00:00">
+                    </div>
+                    <button class="config" onclick="salvarSaldoAnterior()">Salvar Saldo Anterior</button>
+                    <button class="config" onclick="iniciarNovoMes()">Iniciar Novo Mês</button>
+                </div>
+                
+                <div class="input-section">
+                    <h2>Novo Registro</h2>
+                    <div class="form-group">
+                        <label for="data">Data:</label>
+                        <input type="date" id="data" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="entrada">Horário de Entrada:</label>
+                        <input type="time" id="entrada" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="almoco-inicio">Início do Almoço:</label>
+                        <input type="time" id="almoco-inicio" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="almoco-fim">Término do Almoço:</label>
+                        <input type="time" id="almoco-fim" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="saida">Horário de Saída:</label>
+                        <input type="time" id="saida" required>
+                    </div>
+                    
+                    <button onclick="adicionarRegistro()">Adicionar Registro</button>
+                </div>
+                
+                <div class="summary-section">
+                    <h2>Resumo</h2>
+                    <div class="summary-item">
+                        <span>Saldo do Mês Anterior:</span>
+                        <span id="saldo-anterior-display" class="summary-value">00:00</span>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>Saldo do Mês Atual:</span>
+                        <span id="saldo-atual" class="summary-value">00:00</span>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>Saldo Total:</span>
+                        <span id="saldo-total" class="summary-value">00:00</span>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>Horas Trabalhadas:</span>
+                        <span id="horas-trabalhadas" class="summary-value">00:00</span>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>Horas Extras:</span>
+                        <span id="horas-extras" class="summary-value">00:00</span>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>Horas Devidas:</span>
+                        <span id="horas-devidas" class="summary-value">00:00</span>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>Total de Dias:</span>
+                        <span id="total-dias" class="summary-value">0</span>
+                    </div>
+                </div>
+                
+                <div class="records-section">
+                    <h2>Registros do Mês Atual</h2>
+                    <table id="tabela-registros">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Entrada</th>
+                                <th>Almoço</th>
+                                <th>Saída</th>
+                                <th>Horas Trabalhadas</th>
+                                <th>Jornada Prevista</th>
+                                <th>Saldo do Dia</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Os registros serão inseridos aqui via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let usuarios = JSON.parse(localStorage.getItem('usuariosBancoHoras')) || {};
+        let usuarioAtual = null;
+        let registros = [];
+        let saldoAnterior = "00:00";
+        
+        // Jornada prevista fixa de 8 horas
+        const JORNADA_PREVISTA = "08:00";
+        
+        // Função para fazer login
+        function fazerLogin() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                alert('Por favor, preencha todos os campos.');
+                return;
+            }
+            
+            if (usuarios[username] && usuarios[username].senha === password) {
+                usuarioAtual = username;
+                carregarDadosUsuario();
+                
+                // Mostrar conteúdo principal e esconder login
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('main-content').classList.remove('hidden');
+                document.getElementById('user-display').textContent = `Usuário: ${usuarioAtual}`;
+            } else {
+                alert('Usuário ou senha incorretos.');
+            }
+        }
+        
+        // Função para criar novo usuário
+        function criarNovoUsuario() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                alert('Por favor, preencha todos os campos.');
+                return;
+            }
+            
+            if (usuarios[username]) {
+                alert('Este usuário já existe. Escolha outro nome.');
+                return;
+            }
+            
+            // Criar novo usuário
+            usuarios[username] = {
+                senha: password,
+                registros: [],
+                saldoAnterior: "00:00"
+            };
+            
+            // Salvar no localStorage
+            localStorage.setItem('usuariosBancoHoras', JSON.stringify(usuarios));
+            
+            alert('Usuário criado com sucesso! Faça login para continuar.');
+            document.getElementById('password').value = '';
+        }
+        
+        // Função para fazer logout
+        function fazerLogout() {
+            usuarioAtual = null;
+            registros = [];
+            saldoAnterior = "00:00";
+            
+            // Mostrar login e esconder conteúdo principal
+            document.getElementById('login-section').classList.remove('hidden');
+            document.getElementById('main-content').classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+        
+        // Função para carregar dados do usuário
+        function carregarDadosUsuario() {
+            if (usuarioAtual && usuarios[usuarioAtual]) {
+                registros = usuarios[usuarioAtual].registros || [];
+                saldoAnterior = usuarios[usuarioAtual].saldoAnterior || "00:00";
+                
+                // Atualizar display do saldo anterior
+                document.getElementById('saldo-anterior').value = saldoAnterior;
+                document.getElementById('saldo-anterior-display').textContent = saldoAnterior;
+                
+                // Atualizar a tabela e resumo
+                atualizarTabela();
+                calcularResumo();
+                
+                // Definir data atual como padrão
+                const hoje = new Date().toISOString().slice(0, 10);
+                document.getElementById('data').value = hoje;
+            }
+        }
+        
+        // Função para salvar dados do usuário
+        function salvarDadosUsuario() {
+            if (usuarioAtual) {
+                usuarios[usuarioAtual].registros = registros;
+                usuarios[usuarioAtual].saldoAnterior = saldoAnterior;
+                localStorage.setItem('usuariosBancoHoras', JSON.stringify(usuarios));
+            }
+        }
+        
+        // Função para formatar hora (adiciona zero à esquerda se necessário)
+        function formatarHora(num) {
+            return num.toString().padStart(2, '0');
+        }
+        
+        // Função para converter horas no formato "HH:MM" em minutos
+        function horasParaMinutos(horas) {
+            // Verificar se é negativo e extrair o sinal
+            let negativo = false;
+            let horasStr = horas;
+            
+            if (horasStr.startsWith('-')) {
+                negativo = true;
+                horasStr = horasStr.substring(1);
+            }
+            
+            const [h, m] = horasStr.split(':').map(Number);
+            let totalMinutos = h * 60 + m;
+            
+            return negativo ? -totalMinutos : totalMinutos;
+        }
+        
+        // Função para converter minutos no formato "HH:MM"
+        function minutosParaHoras(minutos) {
+            const negativo = minutos < 0;
+            const absMinutos = Math.abs(minutos);
+            
+            const horas = Math.floor(absMinutos / 60);
+            const mins = absMinutos % 60;
+            
+            const sinal = negativo ? '-' : '';
+            return `${sinal}${formatarHora(horas)}:${formatarHora(mins)}`;
+        }
+        
+        // Função para validar formato de hora
+        function validarFormatoHora(hora) {
+            const regex = /^-?(\d{1,2}):(\d{2})$/;
+            if (!regex.test(hora)) return false;
+            
+            const partes = hora.replace('-', '').split(':');
+            const h = parseInt(partes[0]);
+            const m = parseInt(partes[1]);
+            
+            return h >= 0 && h < 24 && m >= 0 && m < 60;
+        }
+        
+        // Função para calcular diferença entre dois horários
+        function calcularDiferencaHoras(inicio, fim) {
+            const [horaInicio, minutoInicio] = inicio.split(':').map(Number);
+            const [horaFim, minutoFim] = fim.split(':').map(Number);
+            
+            let totalMinutosInicio = horaInicio * 60 + minutoInicio;
+            let totalMinutosFim = horaFim * 60 + minutoFim;
+            
+            // Se o fim for antes do início, assumir que é no dia seguinte
+            if (totalMinutosFim < totalMinutosInicio) {
+                totalMinutosFim += 24 * 60;
+            }
+            
+            const diferencaMinutos = totalMinutosFim - totalMinutosInicio;
+            return minutosParaHoras(diferencaMinutos);
+        }
+        
+        // Função para somar duas horas (agora lida com valores negativos)
+        function somarHoras(hora1, hora2) {
+            const minutos1 = horasParaMinutos(hora1);
+            const minutos2 = horasParaMinutos(hora2);
+            return minutosParaHoras(minutos1 + minutos2);
+        }
+        
+        // Função para subtrair duas horas
+        function subtrairHoras(hora1, hora2) {
+            const minutos1 = horasParaMinutos(hora1);
+            const minutos2 = horasParaMinutos(hora2);
+            return minutosParaHoras(minutos1 - minutos2);
+        }
+        
+        // Função para formatar data corretamente (corrigindo problema de fuso horário)
+        function formatarData(dataInput) {
+            // Dividir a data em partes (yyyy-mm-dd)
+            const partes = dataInput.split('-');
+            const ano = partes[0];
+            const mes = partes[1];
+            const dia = partes[2];
+            
+            // Retornar no formato dd/mm/aaaa
+            return `${dia}/${mes}/${ano}`;
+        }
+        
+        // Função para salvar o saldo anterior
+        function salvarSaldoAnterior() {
+            const saldo = document.getElementById('saldo-anterior').value.trim();
+            
+            if (saldo && validarFormatoHora(saldo)) {
+                saldoAnterior = saldo;
+                salvarDadosUsuario();
+                document.getElementById('saldo-anterior-display').textContent = saldoAnterior;
+                calcularResumo();
+                alert('Saldo anterior salvo com sucesso!');
+            } else {
+                alert('Por favor, insira um valor válido no formato HH:MM (ex: -05:30 ou 10:15)');
+            }
+        }
+        
+        // Função para iniciar um novo mês
+        function iniciarNovoMes() {
+            if (confirm('Deseja iniciar um novo mês? O saldo atual será movido para "Saldo Anterior" e os registros atuais serão limpos.')) {
+                // Calcular saldo atual
+                const saldoAtual = calcularSaldoAtual();
+                
+                // Definir saldo anterior como saldo atual
+                saldoAnterior = saldoAtual;
+                salvarDadosUsuario();
+                document.getElementById('saldo-anterior').value = saldoAnterior;
+                document.getElementById('saldo-anterior-display').textContent = saldoAnterior;
+                
+                // Limpar registros atuais
+                registros = [];
+                salvarDadosUsuario();
+                
+                // Atualizar a interface
+                atualizarTabela();
+                calcularResumo();
+                
+                alert('Novo mês iniciado com sucesso!');
+            }
+        }
+        
+        // Função para adicionar um novo registro
+        function adicionarRegistro() {
+            const data = document.getElementById('data').value;
+            const entrada = document.getElementById('entrada').value;
+            const almocoInicio = document.getElementById('almoco-inicio').value;
+            const almocoFim = document.getElementById('almoco-fim').value;
+            const saida = document.getElementById('saida').value;
+            
+            if (!data || !entrada || !almocoInicio || !almocoFim || !saida) {
+                alert('Por favor, preencha todos os campos.');
+                return;
+            }
+            
+            // Calcular tempo de almoço
+            const tempoAlmoco = calcularDiferencaHoras(almocoInicio, almocoFim);
+            
+            // Calcular horas trabalhadas (descontando almoço)
+            const horasManha = calcularDiferencaHoras(entrada, almocoInicio);
+            const horasTarde = calcularDiferencaHoras(almocoFim, saida);
+            const horasTrabalhadas = somarHoras(horasManha, horasTarde);
+            
+            // Calcular saldo do dia (jornada fixa de 8 horas)
+            const saldoDia = subtrairHoras(horasTrabalhadas, JORNADA_PREVISTA);
+            
+            // Formatar data para exibição (dd/mm/aaaa) - CORRIGINDO O PROBLEMA DO FUSO
+            const dataFormatada = formatarData(data);
+            
+            // Adicionar registro ao array
+            registros.push({
+                data: dataFormatada,
+                entrada,
+                almoco: `${almocoInicio} - ${almocoFim}`,
+                saida,
+                horasTrabalhadas,
+                jornadaPrevista: JORNADA_PREVISTA,
+                saldoDia
+            });
+            
+            // Salvar no localStorage
+            salvarDadosUsuario();
+            
+            // Atualizar a tabela e resumo
+            atualizarTabela();
+            calcularResumo();
+            
+            // Limpar campos (exceto a data)
+            document.getElementById('entrada').value = '';
+            document.getElementById('almoco-inicio').value = '';
+            document.getElementById('almoco-fim').value = '';
+            document.getElementById('saida').value = '';
+        }
+        
+        // Função para calcular o saldo atual (sem o saldo anterior)
+        function calcularSaldoAtual() {
+            let saldoAtualMinutos = 0;
+            
+            if (registros.length > 0) {
+                // Calcular totais em minutos
+                registros.forEach(registro => {
+                    saldoAtualMinutos += horasParaMinutos(registro.saldoDia);
+                });
+            }
+            
+            return minutosParaHoras(saldoAtualMinutos);
+        }
+        
+        // Função para remover um registro
+        function removerRegistro(index) {
+            if (confirm('Tem certeza que deseja remover este registro?')) {
+                registros.splice(index, 1);
+                salvarDadosUsuario();
+                atualizarTabela();
+                calcularResumo();
+            }
+        }
+        
+        // Função para converter data no formato dd/mm/aaaa para objeto Date
+        function parseData(str) {
+            const partes = str.split('/');
+            return new Date(partes[2], partes[1] - 1, partes[0]);
+        }
+        
+        // Função para atualizar a tabela de registros
+        function atualizarTabela() {
+            const tbody = document.querySelector('#tabela-registros tbody');
+            tbody.innerHTML = '';
+            
+            // Ordenar registros por data (mais recente primeiro)
+            const registrosOrdenados = [...registros].sort((a, b) => {
+                return parseData(b.data) - parseData(a.data);
+            });
+            
+            registrosOrdenados.forEach((registro, index) => {
+                const tr = document.createElement('tr');
+                
+                // Determinar classe CSS baseada no saldo
+                const saldoClass = registro.saldoDia.startsWith('-') ? 'negative' : 'positive';
+                
+                tr.innerHTML = `
+                    <td>${registro.data}</td>
+                    <td>${registro.entrada}</td>
+                    <td>${registro.almoco}</td>
+                    <td>${registro.saida}</td>
+                    <td>${registro.horasTrabalhadas}</td>
+                    <td>${JORNADA_PREVISTA}</td>
+                    <td class="${saldoClass}">${registro.saldoDia}</td>
+                    <td>
+                        <button onclick="removerRegistro(${index})">Remover</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // Função para calcular o resumo
+        function calcularResumo() {
+            let saldoAtualMinutos = 0;
+            let horasTrabalhadasMinutos = 0;
+            
+            if (registros.length > 0) {
+                // Calcular totais em minutos
+                registros.forEach(registro => {
+                    saldoAtualMinutos += horasParaMinutos(registro.saldoDia);
+                    horasTrabalhadasMinutos += horasParaMinutos(registro.horasTrabalhadas);
+                });
+            }
+            
+            // Calcular saldo total (saldo anterior + saldo atual)
+            const saldoAnteriorMinutos = horasParaMinutos(saldoAnterior);
+            const saldoTotalMinutos = saldoAnteriorMinutos + saldoAtualMinutos;
+            
+            // Converter minutos de volta para formato HH:MM
+            const saldoAtual = minutosParaHoras(saldoAtualMinutos);
+            const saldoTotal = minutosParaHoras(saldoTotalMinutos);
+            const horasTrabalhadasTotal = minutosParaHoras(horasTrabalhadasMinutos);
+            
+            // Separar horas extras e horas devidas do saldo total
+            let horasExtras = '00:00';
+            let horasDevidas = '00:00';
+            
+            if (saldoTotalMinutos >= 0) {
+                horasExtras = saldoTotal;
+            } else {
+                horasDevidas = minutosParaHoras(Math.abs(saldoTotalMinutos));
+            }
+            
+            // Atualizar a interface
+            document.getElementById('saldo-atual').textContent = saldoAtual;
+            document.getElementById('saldo-atual').className = saldoAtualMinutos < 0 ? 'summary-value negative' : 'summary-value positive';
+            
+            document.getElementById('saldo-total').textContent = saldoTotal;
+            document.getElementById('saldo-total').className = saldoTotalMinutos < 0 ? 'summary-value negative' : 'summary-value positive';
+            
+            document.getElementById('horas-trabalhadas').textContent = horasTrabalhadasTotal;
+            document.getElementById('horas-extras').textContent = horasExtras;
+            document.getElementById('horas-devidas').textContent = horasDevidas;
+            document.getElementById('total-dias').textContent = registros.length;
+        }
+        
+        // Inicializar a planilha
+        window.onload = function() {
+            // Verificar se há usuários no sistema
+            if (Object.keys(usuarios).length === 0) {
+                // Criar um usuário admin padrão se não houver usuários
+                usuarios.admin = {
+                    senha: 'admin123',
+                    registros: [],
+                    saldoAnterior: "00:00"
+                };
+                localStorage.setItem('usuariosBancoHoras', JSON.stringify(usuarios));
+            }
+        };
+    </script>
+</body>
+</html>
